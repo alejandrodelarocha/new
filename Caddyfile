@@ -1,0 +1,6 @@
+prdesignreview.com {
+    root * /srv
+    encode gzip
+    file_server
+    try_files {path} /index.html
+}

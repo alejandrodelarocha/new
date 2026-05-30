@@ -5,17 +5,14 @@ RUN corepack enable && corepack prepare pnpm@latest --activate
 
 WORKDIR /app
 
-# Workspace root manifests
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml* tsconfig.base.json* ./
-
-# App package
-COPY packages/mockup-sandbox ./packages/mockup-sandbox
+COPY package.json pnpm-lock.yaml ./
+COPY . .
 
 RUN pnpm install --frozen-lockfile
-RUN pnpm --filter @workspace/mockup-sandbox build
+RUN pnpm build
 
 # Stage 2: serve
 FROM caddy:2-alpine
 
-COPY --from=builder /app/packages/mockup-sandbox/dist /srv
+COPY --from=builder /app/dist /srv
 COPY Caddyfile /etc/caddy/Caddyfile
